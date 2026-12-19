@@ -12,9 +12,10 @@ export default async function ImageLayout({
     params,
 }: {
     children: React.ReactNode;
-    params: { imageId: string };
+    params: Promise<{ imageId: string }>;
 }) {
-    if (!isValidObjectId(params.imageId)) notFound();
-    if (!(await getImage(params.imageId))) notFound();
+    const { imageId } = await params;
+    if (!isValidObjectId(imageId)) notFound();
+    if (!(await getImage(imageId))) notFound();
     return <>{children}</>;
 }

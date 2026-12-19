@@ -2,8 +2,8 @@ import Link from "next/link";
 import { isAdmin } from "@/utils/auth-wrapper";
 import ThemeToggle from "@/components/ThemeToggle";
 
-export default function Header() {
-    const admin = isAdmin();
+export default async function Header() {
+    const admin = await isAdmin();
     return (
         <header className="sticky top-0 z-20 bg-white/80 dark:bg-neutral-950/80 backdrop-blur border-b border-neutral-200 dark:border-neutral-800">
             <div className="max-w-6xl mx-auto px-6 h-14 flex items-center">

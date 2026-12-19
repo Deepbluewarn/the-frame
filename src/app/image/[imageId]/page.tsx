@@ -14,10 +14,11 @@ import type { ImageInterface } from "@/db/models/Image";
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { imageId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ imageId: string }> }): Promise<Metadata> {
+    const { imageId } = await params;
     // 존재하지 않는 경우의 404는 layout.tsx가 처리한다(스트리밍 시작 전이어야 하므로).
-    if (!isValidObjectId(params.imageId)) notFound();
-    const image = await getImage(params.imageId);
+    if (!isValidObjectId(imageId)) notFound();
+    const image = await getImage(imageId);
     if (!image) notFound();
     // private은 admin에게만 조회되므로 404 대신 noindex.
     if (image.visibility === 'private') return { robots: { index: false, follow: false } };
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: { imageId: string }
     return {
         title: image.title,
         description,
-        alternates: { canonical: `/image/${params.imageId}` },
+        alternates: { canonical: `/image/${imageId}` },
         openGraph: {
             title: image.title,
             description,
@@ -40,19 +41,20 @@ export async function generateMetadata({ params }: { params: { imageId: string }
     };
 }
 
-export default async function Page({ params }: { params: { imageId: string } }) {
-    if (!isValidObjectId(params.imageId)) notFound();
+export default async function Page({ params }: { params: Promise<{ imageId: string }> }) {
+    const { imageId } = await params;
+    if (!isValidObjectId(imageId)) notFound();
 
     // 3개 fetch 병렬화. 이전엔 순차라 첫 렌더까지 왕복 3번 걸림.
     const [image, alreadyLiked, surrounding] = await Promise.all([
-        getImage(params.imageId),
-        actionHasLiked(params.imageId),
-        actionGetSurroundingImagesById(params.imageId, 1),
+        getImage(imageId),
+        actionHasLiked(imageId),
+        actionGetSurroundingImagesById(imageId, 1),
     ]) as [ImageInterface | undefined, boolean, ImageInterface[]];
 
     if (!image) notFound();
 
-    const currIdx = surrounding.findIndex((i: ImageInterface) => i._id === params.imageId);
+    const currIdx = surrounding.findIndex((i: ImageInterface) => i._id === imageId);
     const prev = currIdx > 0 ? surrounding[currIdx - 1] : undefined;
     const next = currIdx >= 0 && currIdx < surrounding.length - 1 ? surrounding[currIdx + 1] : undefined;
 

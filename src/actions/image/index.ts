@@ -28,8 +28,8 @@ import { assertAdmin, isAdmin } from "@/utils/auth-wrapper";
 const VISITOR_COOKIE = 'visitor_id';
 const VISITOR_MAX_AGE = 60 * 60 * 24 * 365 * 5; // 5년
 
-function getOrCreateVisitorId(): string {
-    const jar = cookies();
+async function getOrCreateVisitorId(): Promise<string> {
+    const jar = await cookies();
     const existing = jar.get(VISITOR_COOKIE)?.value;
     if (existing) return existing;
     const id = randomUUID();
@@ -52,32 +52,32 @@ export interface ImagePaginationParams {
 }
 
 export async function actionGetImageById(_id: string) {
-    return await getImageById(_id, isAdmin());
+    return await getImageById(_id, await isAdmin());
 }
 
 export async function actionGetRecentImages(params: ImagePaginationParams) {
-    return await getRecentImages(isAdmin(), params.limit, params.last_image_id, params.orientation);
+    return await getRecentImages(await isAdmin(), params.limit, params.last_image_id, params.orientation);
 }
 
 export async function actionGetNextImagesById(_current_id: string, limit?: number) {
-    return await getNextImagesById(isAdmin(), _current_id, limit);
+    return await getNextImagesById(await isAdmin(), _current_id, limit);
 }
 
 export async function actionGetPrevImagesById(_current_id: string, limit?: number) {
-    return await getPrevImagesById(isAdmin(), _current_id, limit);
+    return await getPrevImagesById(await isAdmin(), _current_id, limit);
 }
 
 export async function actionGetSurroundingImagesById(_id: string, radius: number) {
-    return await getSurroundingImagesById(isAdmin(), _id, radius);
+    return await getSurroundingImagesById(await isAdmin(), _id, radius);
 }
 
 export async function actionAddImageTags(_id: string, tags: string[]) {
-    assertAdmin();
+    await assertAdmin();
     return await addImageTags(_id, tags);
 }
 
 export async function actionRemoveImageTag(_id: string, tag: string) {
-    assertAdmin();
+    await assertAdmin();
     return await removeImageTag(_id, tag);
 }
 
@@ -89,7 +89,7 @@ export async function actionUpdateImagesMetadata(
     visibility?: Visibility,
     tagsMode: 'replace' | 'append' = 'replace',
 ) {
-    assertAdmin();
+    await assertAdmin();
     return (await updateImagesMetadata(imageIds, {
         title,
         description,
@@ -99,46 +99,46 @@ export async function actionUpdateImagesMetadata(
 }
 
 export async function actionToggleLike(imageId: string, liked: boolean) {
-    const visitorId = getOrCreateVisitorId();
+    const visitorId = await getOrCreateVisitorId();
     const changed = await toggleLike(imageId, visitorId, liked);
     return { changed, liked };
 }
 
 export async function actionHasLiked(imageId: string) {
-    const jar = cookies();
+    const jar = await cookies();
     const visitorId = jar.get(VISITOR_COOKIE)?.value;
     if (!visitorId) return false;
     return await hasVisitorLiked(imageId, visitorId);
 }
 
 export async function actionUpdateImageTitle(imageId: string, new_title: string) {
-    assertAdmin();
+    await assertAdmin();
     return await updateImageTitle(imageId, new_title);
 }
 
 export async function actionUpdateImageDescription(imageId: string, new_description: string) {
-    assertAdmin();
+    await assertAdmin();
     return await updateImageDescription(imageId, new_description);
 }
 
 export async function actionSearchImages(query: string, page: number = 1, pageSize: number = 10) {
-    return await searchImages(isAdmin(), query, page, pageSize);
+    return await searchImages(await isAdmin(), query, page, pageSize);
 }
 
 export async function actionGetImagesByYear(year: number) {
-    return await getImagesByYear(isAdmin(), year);
+    return await getImagesByYear(await isAdmin(), year);
 }
 
 export async function actionGetAvailableYears() {
-    return await getAvailableYears(isAdmin());
+    return await getAvailableYears(await isAdmin());
 }
 
 export async function actionGetRandomImageId() {
-    return await getRandomImageId(isAdmin());
+    return await getRandomImageId(await isAdmin());
 }
 
 export async function actionDeleteImages(imageIds: string[]) {
-    assertAdmin();
+    await assertAdmin();
     const images = await Image.find({ _id: { $in: imageIds } });
     const s3Keys = images.flatMap(img => [img.s3_key, img.s3_key_thumb, img.s3_key_medium].filter(Boolean) as string[]);
     const dbOk = await deleteImages(imageIds);

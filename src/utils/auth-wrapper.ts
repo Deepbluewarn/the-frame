@@ -1,8 +1,8 @@
 import { headers } from 'next/headers';
 import { config } from '@/config/env';
 
-export function isAdmin(): boolean {
-    const header = headers().get('authorization');
+export async function isAdmin(): Promise<boolean> {
+    const header = (await headers()).get('authorization');
     if (!header?.startsWith('Basic ')) return false;
     try {
         const [user, pass] = Buffer.from(header.slice(6), 'base64').toString().split(':');
@@ -12,6 +12,6 @@ export function isAdmin(): boolean {
     }
 }
 
-export function assertAdmin(): void {
-    if (!isAdmin()) throw new Error('관리자 권한이 필요합니다.');
+export async function assertAdmin(): Promise<void> {
+    if (!(await isAdmin())) throw new Error('관리자 권한이 필요합니다.');
 }

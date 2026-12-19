@@ -10,7 +10,7 @@ function unauthorized() {
   });
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const header = req.headers.get('authorization');
   if (!header?.startsWith('Basic ')) return unauthorized();
 

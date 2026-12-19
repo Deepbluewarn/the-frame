@@ -6,15 +6,16 @@ import SafeImg from '@/components/SafeImg';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { year: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
+    const { year } = await params;
     return {
-        title: `${params.year}년 아카이브`,
-        description: `${params.year}년에 촬영·업로드된 사진 모음`,
+        title: `${year}년 아카이브`,
+        description: `${year}년에 촬영·업로드된 사진 모음`,
     };
 }
 
-export default async function ArchiveYear({ params }: { params: { year: string } }) {
-    const year = parseInt(params.year, 10);
+export default async function ArchiveYear({ params }: { params: Promise<{ year: string }> }) {
+    const year = parseInt((await params).year, 10);
     if (!year || year < 1970 || year > 2200) notFound();
     const images = await actionGetImagesByYear(year);
 

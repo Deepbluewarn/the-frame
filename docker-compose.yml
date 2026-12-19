@@ -20,7 +20,8 @@ services:
       - mongo-data:/data/db
 
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest   # minio/minio 는 새 이미지가 안 나온다
+    user: "0"   # 기존 볼륨이 root 소유
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:

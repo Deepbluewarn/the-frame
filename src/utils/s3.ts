@@ -23,7 +23,6 @@ export function getS3(): S3 {
 const PRESIGN_TTL = 60 * 60;
 
 export async function presign(s3_key: string): Promise<string> {
-    // @ts-expect-error S3/S3Client 제네릭 mismatch
     return await getSignedUrl(getS3(), new GetObjectCommand({ Bucket: config.S3_BUCKET, Key: s3_key }), { expiresIn: PRESIGN_TTL });
 }
 

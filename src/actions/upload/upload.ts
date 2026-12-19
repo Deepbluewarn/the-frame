@@ -5,7 +5,7 @@ import { assertAdmin } from "@/utils/auth-wrapper";
 import { processUploadedFile, uploadAndSaveImage } from '@/services/ImageUpload';
 
 export const UploadAction = async (metadata: ImageInterface[] | null, data: FormData) => {
-    assertAdmin();
+    await assertAdmin();
     await connectDB();
 
     if (!metadata) return { success: false, error: 'Metadata not found' };
